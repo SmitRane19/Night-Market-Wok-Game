@@ -1,0 +1,15 @@
+{
+  "name": "night-market-wok",
+  "version": "1.0.0",
+  "private": true,
+  "description": "First-person 3D street-food wok cooking game built with Three.js and GLB models.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build_pages.mjs",
+    "generate-models": "node scripts/generate_models.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

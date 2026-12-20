@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Night Market Wok · Chinatown 3D</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="screen">
+    <div class="loader-box">
+      <div class="kicker"><i></i>CHINATOWN DISTRICT · 3D</div>
+      <h1>NIGHT MARKET WOK</h1>
+      <p id="loadStatus">Loading 3D GLB models...</p>
+      <div class="progress-track"><div id="loadBar"></div></div>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <section id="home" class="screen" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="dot"></span>CHINATOWN MARKET · WOK STALL</div>
+      <div class="top-tools">
+        <button id="muteBtn" class="icon-btn" title="Mute / Unmute">🔊</button>
+        <button id="helpBtn" class="ghost-btn">Controls</button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="kicker"><i></i>THIRD-PERSON 3D CULINARY ACTION</div>
+      <h1 class="title">NIGHT MARKET<br /><span>WOK</span></h1>
+      <p class="subtitle">
+        Grab fresh ingredients from the crates right beside your stall, toss sizzling noodles over open flames, and serve seated patrons in the rain-lit Chinatown alley.
+      </p>
+      <div class="cta-row">
+        <button id="playBtn" class="primary-btn">Enter Market</button>
+        <button id="diffBtn" class="ghost-btn">Difficulty · <strong id="diffLabel">Chef</strong></button>
+      </div>
+      <div id="bestBanner" class="best-banner" hidden></div>
+    </div>
+
+    <footer class="home-foot">
+      <span>WASD Move · Mouse Look · Click Bowls / Radial Wheel / 1–6 Pick · Space Toss Wok · Q / Right-Click Instinct</span>
+      <span>Three.js · Open-Source GLB Models</span>
+    </footer>
+  </section>
+
+  <!-- OPTION 2: ULTRA-MINIMAL DIEGETIC & INSTINCT HUD -->
+  <div id="hud" hidden>
+    <!-- Subtle Instinct Vignette -->
+    <div id="instinctVignette" hidden></div>
+
+    <!-- Top-Center: Slim Translucent Compass Strip -->
+    <div class="compass-wrap">
+      <div class="compass-bar">
+        <div class="compass-ticks" id="compassTicks"></div>
+        <div class="compass-markers" id="compassMarkers"></div>
+        <div class="compass-center">▲</div>
+      </div>
+    </div>
+
+    <!-- Top-Right: Quiet Minimal Icon Buttons -->
+    <div class="hud-topright">
+      <button id="hudMuteBtn" class="icon-btn quiet" title="Audio (M)">🔊</button>
+      <button id="pauseBtn" class="icon-btn quiet" title="Pause (P)">⏸</button>
+    </div>
+
+    <!-- Center Subtle Aim Reticle -->
+    <div id="reticle" class="reticle"></div>
+
+    <!-- Top-Left: Sleek Angled Order Checklist (Outside the Cart) -->
+    <div id="worldChecklist" class="world-checklist" hidden>
+      <div class="wc-head">
+        <span id="wcPatron">KAI · TABLE 01</span>
+        <span id="wcTimer">42s</span>
+      </div>
+      <div id="wcSteps" class="wc-steps"></div>
+      <div id="wcCookWrap" class="wc-cook-wrap" hidden>
+        <div class="wc-cook-bar"><div id="wcCookFill"></div></div>
+        <span id="wcCookState">SEARING</span>
+      </div>
+    </div>
+
+    <!-- Floating World Interaction Prompt -->
+    <div id="worldPrompt" class="world-prompt" hidden>
+      <kbd id="promptKey">E</kbd>
+      <span id="promptText">PICK UP SHRIMP</span>
+    </div>
+
+    <!-- Idea 2: Translucent Hitman-Style Radial Quick-Pick Wheel -->
+    <div id="radialWheel" class="radial-wheel" aria-label="Ingredient Quick-Pick Wheel">
+      <svg id="radialSvg" viewBox="0 0 280 280" class="radial-svg" role="group"></svg>
+      <button id="radialCenter" class="radial-center" type="button" title="Wok Action (Space / Click)">
+        <span id="radialCenterKey">SPACE</span>
+        <strong id="radialCenterLabel">WOK</strong>
+        <small id="radialCenterSub">EMPTY</small>
+      </button>
+    </div>
+
+    <!-- Bottom-Right: Razor-Thin Cash & Shift Readout (Zero Heavy Box) -->
+    <div class="hud-bottomright-readout">
+      <span id="cashReadout">$0</span>
+      <span class="readout-dot">·</span>
+      <span id="shiftReadout">SHIFT 01</span>
+      <span class="readout-streak" id="streakReadout" hidden>×1.5</span>
+    </div>
+
+    <!-- Center Shift Banner -->
+    <div id="banner" class="banner" hidden>
+      <h2 id="bannerTitle"></h2>
+      <p id="bannerSub"></p>
+    </div>
+
+    <!-- Subtle Bottom-Center Toast -->
+    <div id="toast" class="toast" hidden></div>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modalOverlay" class="modal-overlay" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="kicker"><i></i><span id="modalTag">NIGHT MARKET WOK</span></span>
+        <button id="modalClose" class="icon-btn">✕</button>
+      </div>
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+
+</html>
